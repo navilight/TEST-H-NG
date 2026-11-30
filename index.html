@@ -1031,6 +1031,7 @@ function startQuiz() {
   state.answers = {};
   state.scores = { citrus:0, floral:0, woody:0, earthy:0, spicy:0, aquatic:0, powdery:0 };
 
+  if (window.c360Track) window.c360Track('quiz_start');
   goTo('screen-quiz');
   renderQuestion();
 }
@@ -1212,6 +1213,7 @@ function buildResult() {
     .sort(([,a],[,b]) => b-a)[0][0];
   
   const profile = SCENT_PROFILES[topScent];
+  if (window.c360Track) window.c360Track('quiz_complete', 0, { label: profile.name });
   const z = state.zodiac;
   const asc = state.ascendant;
   const ln = state.lifeNumber;
@@ -1320,6 +1322,9 @@ function buildResult() {
       <button class="btn-share btn-copy" onclick="copyLink()">🔗 Sao chép link</button>
       <button class="btn-share btn-retry" onclick="retry()">🔄 Làm lại</button>
     </div>
+    <div style="text-align:center;margin-top:24px;">
+      <a class="btn-primary" href="https://navilight.com.vn/san-pham/" style="text-decoration:none;" onclick="if(window.c360Track)window.c360Track('click_product',0,{label:'Quiz mùi hương → sản phẩm'})">Xem sản phẩm Navi Light ✦</a>
+    </div>
     <div style="text-align:center;margin-top:16px;font-size:11px;color:#ccc;">
       Made with ✦ by PeaceSolution
     </div>
@@ -1348,5 +1353,7 @@ function getTopScent() {
   return Object.entries(state.scores).sort(([,a],[,b])=>b-a)[0]?.[0] || 'floral';
 }
 </script>
+<!-- Customer 360: thay SITE và MA_LANDING bằng mã nhúng lấy ở Customer 360 → Cài đặt → Landing ngoài WordPress -->
+<script src="https://SITE/wp-content/plugins/customer-360/assets/js/embed.js" data-c360="MA_LANDING" data-api="https://SITE/wp-json/c360/v1/" async></script>
 </body>
 </html>
