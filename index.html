@@ -563,6 +563,10 @@
       <label class="form-label">Số điện thoại (Zalo)</label>
       <input type="tel" class="form-input" id="inp-phone" placeholder="09xx xxx xxx" inputmode="tel" autocomplete="tel">
       <span class="num-hint" id="phone-hint"></span>
+      <label style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:12px;color:#7a6e5f;line-height:1.5;cursor:pointer;">
+        <input type="checkbox" id="inp-agree" style="margin-top:3px;accent-color:#c9a84c;">
+        <span>Tôi đồng ý để Navi Light lưu thông tin và liên hệ gửi kết quả qua Zalo.</span>
+      </label>
     </div>
 
     <div class="form-row">
@@ -1035,8 +1039,18 @@ function startQuiz() {
     document.getElementById('inp-phone').focus();
     return;
   }
+  if (!document.getElementById('inp-agree').checked) {
+    const ph = document.getElementById('phone-hint');
+    ph.textContent = 'Bạn tick đồng ý giúp mình để nhận kết quả nhé.';
+    ph.style.color = '#c4846a';
+    return;
+  }
   document.getElementById('phone-hint').textContent = '';
-  if (window.c360Lead) window.c360Lead({ name: document.getElementById('inp-name').value.trim(), phone: phone, label: 'Quiz mùi hương' });
+  if (window.c360Quiz) {
+    window.c360Quiz.send('lead', { name: document.getElementById('inp-name').value.trim(), phone: phone, processing: true, consent: true })
+      .then(function(){ return window.c360Quiz.send('quiz_start', {}); })
+      .catch(function(e){ console.warn('Customer 360:', e); });
+  }
   state.name = document.getElementById('inp-name').value || 'Bạn';
   state.dob = document.getElementById('inp-dob').value;
   state.time = document.getElementById('inp-time').value;
@@ -1047,7 +1061,6 @@ function startQuiz() {
   state.answers = {};
   state.scores = { citrus:0, floral:0, woody:0, earthy:0, spicy:0, aquatic:0, powdery:0 };
 
-  if (window.c360Track) window.c360Track('quiz_start');
   goTo('screen-quiz');
   renderQuestion();
 }
@@ -1229,7 +1242,7 @@ function buildResult() {
     .sort(([,a],[,b]) => b-a)[0][0];
   
   const profile = SCENT_PROFILES[topScent];
-  if (window.c360Track) window.c360Track('quiz_complete', 0, { label: profile.name });
+  if (window.c360Quiz) window.c360Quiz.send('quiz_complete', { scores: state.scores }).catch(function(e){ console.warn('Customer 360:', e); });
   const z = state.zodiac;
   const asc = state.ascendant;
   const ln = state.lifeNumber;
@@ -1339,7 +1352,7 @@ function buildResult() {
       <button class="btn-share btn-retry" onclick="retry()">🔄 Làm lại</button>
     </div>
     <div style="text-align:center;margin-top:24px;">
-      <a class="btn-primary" href="https://navilight.com.vn/san-pham/" style="text-decoration:none;" onclick="if(window.c360Track)window.c360Track('click_product',0,{label:'Quiz mùi hương → sản phẩm'})">Xem sản phẩm Navi Light ✦</a>
+      <a class="btn-primary" href="https://navilight.com.vn/san-pham/" style="text-decoration:none;" onclick="if(window.c360Quiz)window.c360Quiz.send('click_product',{label:'Xem sản phẩm · '+SCENT_PROFILES[getTopScent()].name}).catch(function(){})">Xem sản phẩm Navi Light ✦</a>
     </div>
     <div style="text-align:center;margin-top:16px;font-size:11px;color:#ccc;">
       Made with ✦ by PeaceSolution
@@ -1369,7 +1382,6 @@ function getTopScent() {
   return Object.entries(state.scores).sort(([,a],[,b])=>b-a)[0]?.[0] || 'floral';
 }
 </script>
-<!-- Customer 360: thay SITE và MA_LANDING bằng mã nhúng lấy ở Customer 360 → Cài đặt → Landing ngoài WordPress -->
-<script src="https://navilight.com.vn/wp-content/plugins/customer-360/assets/js/embed.js" data-api="https://navilight.com.vn/wp-json/c360/v1/quiz"></script>
+<script src="https://navilight.com.vn/wp-content/plugins/customer-360/assets/js/landing.js" data-c360="d7142834" data-api="https://navilight.com.vn/wp-json/c360/v1/" async></script>
 </body>
 </html>
