@@ -559,6 +559,12 @@
       <span class="num-hint" id="num-hint-name"></span>
     </div>
 
+    <div class="form-group">
+      <label class="form-label">Số điện thoại (Zalo)</label>
+      <input type="tel" class="form-input" id="inp-phone" placeholder="09xx xxx xxx" inputmode="tel" autocomplete="tel">
+      <span class="num-hint" id="phone-hint"></span>
+    </div>
+
     <div class="form-row">
       <div class="form-group">
         <label class="form-label">Ngày sinh</label>
@@ -1021,6 +1027,16 @@ function generateStars() {
 //  START QUIZ
 // ══════════════════════════════════════════════
 function startQuiz() {
+  const phone = document.getElementById('inp-phone').value.replace(/[^0-9+]/g,'').replace(/^\+?84/,'0');
+  if (!/^0(3|5|7|8|9)\d{8}$/.test(phone)) {
+    const ph = document.getElementById('phone-hint');
+    ph.textContent = 'Bạn nhập giúp số điện thoại đúng nhé (10 số).';
+    ph.style.color = '#c4846a';
+    document.getElementById('inp-phone').focus();
+    return;
+  }
+  document.getElementById('phone-hint').textContent = '';
+  if (window.c360Lead) window.c360Lead({ name: document.getElementById('inp-name').value.trim(), phone: phone, label: 'Quiz mùi hương' });
   state.name = document.getElementById('inp-name').value || 'Bạn';
   state.dob = document.getElementById('inp-dob').value;
   state.time = document.getElementById('inp-time').value;
@@ -1354,6 +1370,6 @@ function getTopScent() {
 }
 </script>
 <!-- Customer 360: thay SITE và MA_LANDING bằng mã nhúng lấy ở Customer 360 → Cài đặt → Landing ngoài WordPress -->
-<script src="https://SITE/wp-content/plugins/customer-360/assets/js/embed.js" data-c360="MA_LANDING" data-api="https://SITE/wp-json/c360/v1/" async></script>
+<script src="https://navilight.com.vn/wp-content/plugins/customer-360/assets/js/embed.js" data-api="https://navilight.com.vn/wp-json/c360/v1/quiz"></script>
 </body>
 </html>
